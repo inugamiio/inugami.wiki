@@ -1,8 +1,6 @@
 :toc:
 :toclevels: 4
 
-= inugami_api
-
 [source,xml]
 ----
 <dependency>
