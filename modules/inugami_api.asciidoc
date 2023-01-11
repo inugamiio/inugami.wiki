@@ -1,1 +1,660 @@
-# inugami_api
+:toc:
+:toclevels: 4
+
+== inugami_api
+
+[source,xml]
+----
+<dependency>
+  <groupId>io.inugami</groupId>
+  <artifactId>inugami_api</artifactId>
+  <version>2.1.0</version>
+</dependency>
+----
+
+Inugami_api module contains all basic java objects using by Inugami project. 
+It's contains also some fundamental tools and models.
+
+This module have less dependencies as possible. We can found as dependencies :
+
+- org.slf4j:slf4j-api
+- org.projectlombok:lombok
+- com.fasterxml.jackson.core:jackson-annotations
+- com.thoughtworks.xstream:xstream (xstream annotation isn't in seperated artifact, so we need to import all xstream dependency in this module)
+
+=== Functionals interfaces
+
+
+
+=== Loggers  
+
+==== io.inugami.api.loggers.Loggers.class
+The *Loggers.class* is made to classify loggers.
+In all projects, it's very important to be able to identify the responsability of each loggers.
+
+Inugami uses *SLF4* loggers, and define some generic categories.
+
+You can found as category :
+
+- `Loggers.ALERTING` : Allow to trace all application alerts
+- `Loggers.ALERTS_EVENT` : Specific logs for inugami alerts mechanism. It will trace alert event definition
+- `Loggers.ALERTS_SENDER` : Specific logs for inugami alerts mechanism. It will trace alert senders logs
+- `Loggers.APPLICATION` : Allow to trace main application logs
+- `Loggers.CACHE` : Allow to trace relative cach logs
+- `Loggers.CHRONOLOG` : Chronolog is made for monitor application performance
+- `Loggers.CONFIG` : All configuration issue can be trace with the CONFIG log.
+- `Loggers.DEBUG` : Generic logs for developpers
+- `Loggers.EVENTS` : Inugami specific logs to trace events processing
+- `Loggers.EVENTSLOG` : Inugami specific logs to trace events processing
+- `Loggers.HANDLER` : Inugami specific logs to trace events handler processing
+- `Loggers.HEALTH` : Allow to trace application health status changes 
+- `Loggers.INIT` : This log is use for bootstrap process
+- `Loggers.IO` : IO log is made for trace all basic input/output logs (like when your application read file or write file)
+- `Loggers.IOLOG` : One of most important logs, the IOLOG will trace all incomming and outgoing requests on your application
+- `Loggers.JAVA_SCRIPT` : Inugami is able to use javascript engine on alert process. In this case, when the javascript `console` is use, all logs will be trace in `Loggers.JAVA_SCRIPT`
+- `Loggers.KPI` : Use for trace business metrics
+- `Loggers.METRICS` : Generic metrics logger
+- `Loggers.PARTNERLOG` : One of most important logs. It look like IOLOG but for all external calls from your application
+- `Loggers.PLUGINS` : Inugami is made for be contributed with plugin. This logs is able to trace information about plugins
+- `Loggers.PROCESSOR` : Inugami processors are made to compute incomming data. This logs allow to trace generic information about concerned processor
+- `Loggers.PROVIDER` : Inugami provider allow to retrieve data from datasource (graphite, elastic search, ...). Corresponding logs should be trace in this log
+- `Loggers.REST` : Deprecated category, it's similar than IOLOG
+- `Loggers.SCRIPTS` : This category is made to trace scripts executions information. 
+- `Loggers.SECURITY` : All security issue should be trace in this logs
+- `Loggers.SSE` : Inugami use SSE protocol to send data to fronts. This logs allow to trace SSE information
+- `Loggers.SSELOG` : Use in same use case than `Loggers.SSE` but to trace sent data.
+- `Loggers.SYSTEM` : this category is made to trace major system issue (like too many threads using, memory leak, ....)
+- `Loggers.TASK` : This category is made to trace scheduled task execution process
+- `Loggers.XLLOG` : The most important log, on each major issue a specific XLLOG will be produced. Your Ops team members should observe this one to resolve as fast as possible the infrastructure issue.
+
+*Most important logs are :*
+
+- `Loggers.XLLOG` : exploitation error
+- `Loggers.IOLOG` : all incoming / outgoing request
+- `Loggers.PARTNERLOG` : all calls to external webservice
+- `Loggers.SECURITY` : security issue detected
+
+=== Exception management
+
+==== Generic Inugami exception types 
+
+Inugami have two main exceptions :
+
+- *CheckedException* : represents all checked exceptions. All of these should be signed on your methods
+- *UncheckedException* : represents a *RuntimeException*. No signature required on your methods and can be used as contract programming.
+
+Both contains a ErrorCode field, and implements the interface *ExceptionWithErrorCode*.
+
+
+Form these exceptions we have two exceptions children :
+
+- `TechnicalException` : extends from *CheckedException*
+- `FatalException` : extends from *UncheckedException*
+
+===== Exceptions 
+
+- `ConnectorBadDataException`             : extends from *ConnectorException*
+- `ConnectorBadGatewayException`          : extends from *ConnectorRetryableException*
+- `ConnectorBadPayloadException`          : extends from *ConnectorException*
+- `ConnectorBadRequestException`          : extends from *ConnectorException*
+- `ConnectorBadUrException`               : extends from *ConnectorException*
+- `ConnectorException`                    : extends from *TechnicalException*. It's designed to represent all HTTTP connector error
+- `ConnectorFatalException`               : extends from *RuntimeException*
+- `ConnectorForbiddenException`           : extends from *ConnectorException*
+- `ConnectorGatewayTimeoutException`      : extends from *ConnectorRetryableException* 
+- `ConnectorInternalErrorException`       : extends from *ConnectorException*
+- `ConnectorMarshallingException`         : extends from *ConnectorException*
+- `ConnectorNoReadableException`          : extends from *ConnectorException*
+- `ConnectorNonSerializableBodyException` : extends from *ConnectorException*
+- `ConnectorNotFoundException`            : extends from *ConnectorException*
+- `ConnectorNotImplementedException`      : extends from *ConnectorException*
+- `ConnectorRetryableException`           : extends from *ConnectorException*
+- `ConnectorServiceUnavailablException`   : extends from *ConnectorRetryableException*
+- `ConnectorUnauthorizedException`        : extends from *ConnectorException*
+- `ConnectorUndefinedCallException`       : extends from *ConnectorException*
+- `EventProcessException`                 : extends from *TechnicalException*
+- `HandlerException`                      : extends from *TechnicalException*
+- `MappingException`                      : extends from *TechnicalException*
+- `NotYetImplementedException`            : extends from *FatalException*
+- `ProcessingRunningException`            : extends from *FatalException*
+- `ProcessorException`                    : extends from *FatalException*
+- `ProviderException`                     : extends from *FatalException*
+- `RenderingException`                    : extends from *TechnicalException*
+- `StrategyException`                     : extends from *TechnicalException*
+
+==== ErrorCode
+
+On all applications errors can occur. It is important to be able to identify them with precision. 
+In java application we can use specific exception types to identify all errors. However, in many 
+case, there is no fallback process. The best way is to allow the exception to propagate and 
+have an error handler to intercept it.
+
+To do that in Inugami we have the ErrorCode approach. It's a basic Java interface allow to defining a semantic error code. This error code should provide differents information, such as :
+- the message
+- the http status
+- error category
+- ...
+
+[source,java]
+----
+package io.inugami.api.exceptions;
+public interface ErrorCode {
+
+
+    public ErrorCode getCurrentErrorCode();
+
+    default int getStatusCode() {
+        return getCurrentErrorCode() == null ? 500 : getCurrentErrorCode().getStatusCode();
+    }
+
+
+    default String getErrorCode() {
+        return getCurrentErrorCode() == null ? "undefine" : getCurrentErrorCode().getErrorCode();
+    }
+
+
+    default String getMessage() {
+        return getCurrentErrorCode() == null ? "error" : getCurrentErrorCode().getMessage();
+    }
+
+
+    default String getMessageDetail() {
+        return getCurrentErrorCode() == null ? null : getCurrentErrorCode().getMessageDetail();
+    }
+
+    default boolean isExploitationError() {
+        return getCurrentErrorCode() == null ? false : getCurrentErrorCode().isExploitationError();
+    }
+
+    default String getErrorType() {
+        return getCurrentErrorCode() == null ? "technical" : getCurrentErrorCode().getErrorType();
+    }
+
+
+    default String getPayload() {
+        return getCurrentErrorCode() == null ? null : getCurrentErrorCode().getPayload();
+    }
+
+
+    default boolean isRollbackRequire() {
+        return getCurrentErrorCode() == null ? false : getCurrentErrorCode().isRollbackRequire();
+    }
+
+    default boolean isRetryable() {
+        return getCurrentErrorCode() == null ? false : getCurrentErrorCode().isRetryable();
+    }
+
+    default BiConsumer<String, Exception> getErrorHandler() {
+        return getCurrentErrorCode() == null ? null : getCurrentErrorCode().getErrorHandler();
+    }
+
+    default ErrorCode addDetail(final String detail, Object... values) {
+        return toBuilder().addMessageDetail(detail, values).build();
+    }
+    
+    default String getCategory() {
+        return getCurrentErrorCode() == null ? null : getCurrentErrorCode().getCategory();
+    }
+
+
+    default DefaultErrorCode.DefaultErrorCodeBuilder toBuilder() {
+        DefaultErrorCode.DefaultErrorCodeBuilder builder = null;
+        if (getCurrentErrorCode() == null) {
+            builder = DefaultErrorCode.fromErrorCode(DefaultErrorCode.buildUndefineError());
+        }
+        else {
+            builder = DefaultErrorCode.fromErrorCode(getCurrentErrorCode());
+        }
+        return builder;
+    }
+
+}
+----
+
+This interface is designed to works with Java enumerations :
+
+[source,java]
+----
+import static io.inugami.api.exceptions.DefaultErrorCode.newBuilder;
+
+public enum CustomerError implements ErrorCode {
+    CUSTOMER_ID_IS_REQUIRED(newBuilder()
+                 .errorCode("CUST-1")
+                 .statusCode(400)
+                 .message("customer's id is required")
+                 .category("customer")
+                 .errorTypeFunctional()
+                 ),
+
+    CUSTOMER_NOT_ALLOWS(newBuilder()
+                 .errorCode("CUST-2")
+                 .statusCode(403)
+                 .message("customer isn't allows to execute this function")
+                 .category("customer")
+                 .errorTypeSecurity()
+                 ),
+
+    ERROR_ON_SAVING_CUSTOMER(newBuilder()
+                .errorCode("CUST-2")
+                .statusCode(500)
+                .message("unable to save customer")
+                .category("customer")
+                )
+    ;
+
+    private final ErrorCode errorCode;
+
+    private CustomerError(final DefaultErrorCode.DefaultErrorCodeBuilder errorBuilder) {
+        errorCode = errorBuilder.build();
+    }
+
+    @Override
+    public ErrorCode getCurrentErrorCode() {
+        return errorCode;
+    }
+}
+----
+
+With enumerations, you can easily define multiple exception types.
+This appoach is designed to works with the Asserts service.
+
+[source,java]
+----
+public Customer getCustomerById(final Long id){
+    Asserts.notNull(CustomerError.CUSTOMER_ID_IS_REQUIRED, id);
+}
+----
+
+The Asserts class will produce a *RuntimeException* if the condition isn't valid. 
+
+Asserts class methods :
+[source,java]
+----
+package io.inugami.api.exceptions;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class Asserts {
+    
+    // ----------------------------------------------------
+    // IS TRUE
+    // ----------------------------------------------------
+    public static void isTrue(final boolean expression) {
+        // ...
+    }
+
+    public static void isTrue(final String message,
+                              final boolean expression) {
+        // ...
+    }
+
+    public static void isTrue(final ErrorCode errorCode,
+                              final boolean expression) {
+        // ...
+    }
+
+    // ----------------------------------------------------
+    // IS FALSE
+    // ----------------------------------------------------
+    public static void isFalse(final boolean expression) {
+        // ...
+    }
+
+    public static void isFalse(final String message,
+                               final boolean expression) {
+        // ...
+    }
+
+    public static void isFalse(final ErrorCode errorCode,
+                               final boolean expression) {
+        // ...
+    }
+
+    // ----------------------------------------------------
+    // IS NULL
+    // ----------------------------------------------------
+    public static void isNull(final Object... objects) {
+        // ...
+    }
+
+    public static void isNull(final String message,
+                              final Object... values) {
+        // ...
+    }
+
+    public static void isNull(final ErrorCode errorCode,
+                              final Object... values) {
+        // ...
+    }
+
+    // ----------------------------------------------------
+    // NOT NULL
+    // ----------------------------------------------------
+    public static void notNull(final Object... objects) {
+        // ...
+    }
+
+    public static void notNull(final String message,
+                               final Object... values) {
+        // ...
+    }
+
+    public static void notNull(final ErrorCode errorCode,
+                               final Object... values) {
+        // ...
+    }
+
+    // ----------------------------------------------------
+    // NOT EMPTY
+    // ----------------------------------------------------
+    public static void notEmpty(final String message,
+                                final String value) {
+        // ...
+    }
+
+    public static void notEmpty(final ErrorCode errorCode,
+                                final String value) {
+        // ...
+    }
+
+    public static boolean checkIsBlank(final String value) {
+        // ...
+    }
+
+    public static void notEmpty(final String message,
+                                final Collection<?> value) {
+        // ...
+    }
+
+    public static void notEmpty(final ErrorCode errorCode,
+                                final Collection<?> value) {
+        // ...
+    }
+
+    public static void notEmpty(final String message,
+                                final Map<?, ?> value) {
+        // ...
+    }
+
+    public static void notEmpty(final ErrorCode errorCode,
+                                final Map<?, ?> value) {
+        // ...
+    }
+
+
+    // ----------------------------------------------------
+    // EQUALS
+    // ----------------------------------------------------
+    public static void equalsObj(final Object ref,
+                                 final Object value) {
+        // ...
+    }
+
+    public static void equalsObj(final String message,
+                                 final Object ref,
+                                 final Object value) {
+        // ...
+    }
+
+    public static void equalsObj(final ErrorCode errorCode,
+                                 final Object ref,
+                                 final Object value) {
+        // ...
+    }
+}
+----
+
+
+=== Warning management
+
+The warning mechanism works on same principal as the *ErrorCode*.
+You can find an interface *Warning* that represents a warning code.
+
+
+[source,java]
+----
+package io.inugami.api.exceptions;
+public interface Warning {
+    Warning getCurrentWaring();
+
+    default String getWarningCode() {
+        return getCurrentWaring() == null ? "warn" : getCurrentWaring().getWarningCode();
+    }
+
+    default String getMessage() {
+        return getCurrentWaring() == null ? null : getCurrentWaring().getMessage();
+    }
+
+    default String getMessageDetail() {
+        return getCurrentWaring() == null ? null : getCurrentWaring().getMessageDetail();
+    }
+
+    default String getWarningType() {
+        return getCurrentWaring() == null ? "functional" : getCurrentWaring().getWarningType();
+    }
+
+    default Warning addDetail(final String detail, Object... values) {
+        return toBuilder().addMessageDetail(detail, values).build();
+    }
+    
+    default String getCategory() {
+        return getCurrentWaring() == null ? null : getCurrentWaring().getCategory();
+    }
+
+    default DefaultWarning.DefaultWarningBuilder toBuilder() {
+        DefaultWarning.DefaultWarningBuilder  builder = null;
+        if ( getCurrentWaring() == null) {
+            builder = DefaultWarning.builder();
+        }
+        else {
+            builder = DefaultWarning.fromWarningCode(getCurrentWaring());
+        }
+        return builder;
+    }
+}
+----
+
+The warning management is a little more complex than error code.
+The IOLOG management can easily manage your error code, but for the warning
+it depends of you implementation. The warning code should be presents in the 
+server response. We can't intercept incoming and outgoing requests to manage this
+use case. 
+
+To do that we need a warning context who is able to store the warning code during the
+execution. Juste before sending the response, the warning context push all warning code in the server response. 
+
+The class *WarningContext* is store in a *ThreadLocal*. All requests on server are represented by a new thread. A local thread is a value attached to current thread.
+
+
+*Example*
+
+
+[source,java]
+----
+import io.inugami.api.exceptions.DefaultWarning;
+
+public enum MyWarningCode implements implements Warning {
+    APP_ENDPOINT_DEPRECATED(
+            DefaultWarning.builder()
+                            .warningCode("WARN-1")
+                            .message("endpoint is deprecated")
+                            .warningType("business")
+    );
+
+    private final Warning warningCode;
+
+    private MyWarningCode(DefaultWarning.DefaultWarningBuilder builder) {
+        this.warningCode = builder.build();
+    }
+
+    @Override
+    public Warning getCurrentWaring() {
+        return warningCode;
+    }
+}
+
+
+public class MyEndpoint{
+
+    public void process(){
+        WarningContext.getInstance()
+                      .addWarnings(MyWarningCode.APP_ENDPOINT_DEPRECATED);
+    }
+}
+----
+
+
+=== SPI 
+
+SPI (service provider interface) is the principal technologie used in Inugami.
+This approach exists since Java 6. SPI allows build a minimal dependencies injections.
+All SPI implementations required an Java interface. 
+
+To references all implementation, a text plain file should be presents in */META-INF/services/{{interface.full.name}}*. This file will contains only a list of implementations names.
+
+For example :
+
+We defined the fallowing interface :
+[source,java]
+----
+import io.inugami.acme;
+
+public interface MySpiService{
+    void process();
+}
+----
+
+And we have two implementations :
+[source,java]
+----
+import io.inugami.acme.implementations;
+
+public class MySpiServiceDefault implements MySpiService{
+    public void process(){
+        // do something ...
+    }
+}
+
+public class MySpiServiceFallback implements MySpiService{
+    public void process(){
+        // do something ...
+    }
+}
+----
+
+Both implementations should be declared in */META-INF/services/io.inugami.acme.MySpiService* :
+[source]
+----
+io.inugami.acme.implementations.MySpiServiceDefault
+io.inugami.acme.implementations.MySpiServiceFallback
+----
+
+Now we can retrieve couple implementation by using *SpiLoader* service :
+
+[source,java]
+----
+public class SomeService{
+    private final static List<MySpiService> INSTANCES = SpiLoader.INSTANCE.loadSpiService(MySpiService.class);
+
+    public void processOnAllSpiImplementation(){
+        for(MySpiService instance : INSTANCES){
+            instance.process();
+        }
+    }
+}
+----
+
+
+*SpiLoader* service have different methods :
+
+[source,java]
+----
+package io.inugami.api.spi;
+
+public class SpiLoader {
+    public static final SpiLoader INSTANCE = new SpiLoader();
+
+    public synchronized <T> List<T> loadSpiService(final Class<?> type) {
+        // ...
+    }
+
+    public synchronized <T> T loadSpiSingleService(final Class<?> type) {
+        // ...
+    }
+
+    public synchronized <T> List<T> loadSpiService(final Class<?> type, final T defaultImplementation) {
+        // ...
+    }
+
+    public synchronized <T> List<T> loadSpiServicesWithDefault(final Class<?> type, final T defaultImplementation) {
+        // ...
+    }
+
+    public synchronized <T> T loadSpiServiceByPriority(final Class<?> type, final T defaultImplementation) {
+        // ...
+    }
+
+    public synchronized <T> List<T> loadSpiServicesByPriority(final Class<?> type) {
+        // ...
+    }
+
+    public synchronized <T> T loadSpiSingleServicesByPriority(final Class<?> type) {
+        // ...
+    }
+
+    public synchronized <T> List<T> loadSpiServicesByPriority(final Class<?> type, final T defaultImplementation) {
+        // ...
+    }
+
+    public <T> T loadSpiService(final String name, final Class<?> type) {
+        // ...
+    }
+
+    public synchronized <T> T loadSpiService(final String name, final Class<?> type, final boolean mandatory) {
+        // ...
+    }
+}
+----
+
+==== SPI by priority
+
+If you need to sorts your SPI implementations, you can annoted your implementation with `SpiPriority` or `javax.annotation.Priority` annotation :
+
+[source,java]
+----
+import io.inugami.acme.implementations;
+
+@SpiPriority(1)
+public class MySpiServiceDefault implements MySpiService{
+    public void process(){
+        // do something ...
+    }
+}
+
+@SpiPriority(10)
+public class MySpiServiceFallback implements MySpiService{
+    public void process(){
+        // do something ...
+    }
+}
+----
+
+Higher is the value, most your implementation will be important.
+
+
+[source,java]
+---- 
+public class SomeService{
+    private final static List<MySpiService> INSTANCES = SpiLoader.INSTANCE.loadSpiServicesByPriority(MySpiService.class);
+
+    public void processOnAllSpiImplementation(){
+        // 0 - MySpiServiceFallback
+        // 1 - MySpiServiceDefault
+
+        for(MySpiService instance : INSTANCES){
+            instance.process();
+        }
+    }
+}
+----
+
+=== Tools

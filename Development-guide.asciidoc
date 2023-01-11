@@ -1,1 +1,5 @@
-Welcome to the inugami wiki!
+= Development guide
+:toc:
+:toclevels: 5
+
+include::modules/inugami_api.asciidoc[]
