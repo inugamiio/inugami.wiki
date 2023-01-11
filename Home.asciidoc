@@ -1,1 +1,3 @@
 = Inugami project
+
+* xref:Development-guide.asciidoc[]

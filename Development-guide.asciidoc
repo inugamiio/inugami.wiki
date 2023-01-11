@@ -2,4 +2,4 @@
 :toc:
 :toclevels: 5
 
-include::modules/inugami_api.asciidoc[]
+* xref:modules/inugami_api.asciidoc[]
