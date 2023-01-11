@@ -1,7 +1,7 @@
 :toc:
 :toclevels: 4
 
-== inugami_api
+= inugami_api
 
 [source,xml]
 ----
@@ -22,13 +22,13 @@ This module have less dependencies as possible. We can found as dependencies :
 - com.fasterxml.jackson.core:jackson-annotations
 - com.thoughtworks.xstream:xstream (xstream annotation isn't in seperated artifact, so we need to import all xstream dependency in this module)
 
-=== Functionals interfaces
+== Functionals interfaces
 
 
 
-=== Loggers  
+== Loggers  
 
-==== io.inugami.api.loggers.Loggers.class
+=== io.inugami.api.loggers.Loggers.class
 The *Loggers.class* is made to classify loggers.
 In all projects, it's very important to be able to identify the responsability of each loggers.
 
@@ -74,9 +74,9 @@ You can found as category :
 - `Loggers.PARTNERLOG` : all calls to external webservice
 - `Loggers.SECURITY` : security issue detected
 
-=== Exception management
+== Exception management
 
-==== Generic Inugami exception types 
+=== Generic Inugami exception types 
 
 Inugami have two main exceptions :
 
@@ -91,7 +91,7 @@ Form these exceptions we have two exceptions children :
 - `TechnicalException` : extends from *CheckedException*
 - `FatalException` : extends from *UncheckedException*
 
-===== Exceptions 
+==== Exceptions 
 
 - `ConnectorBadDataException`             : extends from *ConnectorException*
 - `ConnectorBadGatewayException`          : extends from *ConnectorRetryableException*
@@ -122,7 +122,7 @@ Form these exceptions we have two exceptions children :
 - `RenderingException`                    : extends from *TechnicalException*
 - `StrategyException`                     : extends from *TechnicalException*
 
-==== ErrorCode
+=== ErrorCode
 
 On all applications errors can occur. It is important to be able to identify them with precision. 
 In java application we can use specific exception types to identify all errors. However, in many 
@@ -404,7 +404,7 @@ public final class Asserts {
 ----
 
 
-=== Warning management
+== Warning management
 
 The warning mechanism works on same principal as the *ErrorCode*.
 You can find an interface *Warning* that represents a warning code.
@@ -503,7 +503,7 @@ public class MyEndpoint{
 ----
 
 
-=== SPI 
+== SPI 
 
 SPI (service provider interface) is the principal technologie used in Inugami.
 This approach exists since Java 6. SPI allows build a minimal dependencies injections.
@@ -615,7 +615,7 @@ public class SpiLoader {
 }
 ----
 
-==== SPI by priority
+=== SPI by priority
 
 If you need to sorts your SPI implementations, you can annoted your implementation with `SpiPriority` or `javax.annotation.Priority` annotation :
 
@@ -657,4 +657,4 @@ public class SomeService{
 }
 ----
 
-=== Tools
+== Tools
