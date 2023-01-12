@@ -1,3 +1,3 @@
 # Inugami project
 
-* https://github.com/inugamiio/inugami/wiki/Development-guide[Development guide]
+* [Development guide](https://github.com/inugamiio/inugami/wiki/Development-guide)
