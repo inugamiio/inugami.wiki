@@ -355,6 +355,278 @@ public interface NamedComponent {
 }
 ```
 
+#### Strategy<IN, OUT>
+
+The **Strategy<IN, OUT>** interface is designed to materialize the strategy pattern.
+
+```java
+package io.inugami.api.models.tools;
+public interface Strategy<IN, OUT> {
+    boolean accept(IN inputData);
+    
+    OUT process(IN inputData) throws StrategyException;
+}
+```
+
+
+To be able to create a list of strategies,  in Inugami we have the **DefaultStrategy** implementation. 
+For use easily, The **DefaultStrategy** use lombok builder 
+
+```java
+package io.inugami.api.models.tools;
+@AllArgsConstructor
+@Builder
+public class DefaultStrategy<IN, OUT> implements Strategy<IN, OUT> {
+
+    private final Function<IN, Boolean> accept;
+    private final Function<IN, OUT>     process;
+
+    @Override
+    public boolean accept(final IN inputData) {
+        return accept == null ? true : accept.apply(inputData);
+    }
+
+    @Override
+    public OUT process(final IN inputData) throws StrategyException {
+        return process == null ? null : process.apply(inputData);
+    }
+}
+```
+
+
+
+#### DAO
+
+The **DAO** allows to define the design pattern **Data access object**. 
+This interface can execute all **CRUD** method on a model how implement the **Identifiable<PK>** interface.
+
+```java
+package io.inugami.api.dao;
+public interface Dao extends Serializable {
+    //@formatter:off
+    
+    /**
+     * Allow to get a entity from uid .
+     *
+     * @param <E> Entity type
+     * @param <PK> Entity UID type
+     * @param type entity type class
+     * @param uid entity uid
+     * @return the entity
+     * @throws DaoEntityNotFoundException if entity isn't found in datasource
+     * @throws DaoException if exception is occur.
+     */
+     <E extends Identifiable<PK>, PK extends Serializable> 
+     E getByUid(final Class<? extends E> type,final PK uid) throws DaoEntityNotFoundException, DaoException;
+    
+     /**
+      * Allow to get entities by uid
+      * @param type Entities type
+      * @param uids  entities uids
+      * @return empty or list of entities
+      * @throws DaoEntityNotFoundException
+      * @throws DaoException
+      */
+     <E extends Identifiable<PK>, PK extends Serializable> 
+     List<E> getByUids(final Class<? extends E> type,final List<PK> uids) throws DaoEntityNotFoundException, DaoException;
+     
+    /**
+     * Allow to get a entity.
+     *
+     * @param <E> Entity type
+     * @param entity reference
+     * @return the entity
+     * @throws DaoEntityNotFoundException if entity isn't found in datasource
+     * @throws DaoException if exception is occur.
+     */
+    <E extends Identifiable<PK>, PK extends Serializable> 
+    E get(final E entity) throws DaoEntityNotFoundException,DaoException;
+    
+    // =====================================================================
+    // REFRESH
+    // =====================================================================
+    /**
+     * Refresh.
+     * 
+     * @param <E> the element type
+     * @param entity the entity
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void refresh(final E entity) throws DaoEntityNotFoundException,DaoException;
+    
+    // =====================================================================
+    // SAVE
+    // =====================================================================
+    /**
+     * Save.
+     * 
+     * @param <E> the element type
+     * @param entity the entity
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void save(final E entity, final Class<? extends E> type) throws DaoException;
+    
+    /**
+     * Save.
+     * 
+     * @param <E> the element type
+     * @param listEntity the list entity
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void save(final List<E> listEntity,final Class<? extends E> type) throws DaoException;
+    
+    // =====================================================================
+    // MERGE
+    // =====================================================================
+    
+    /**
+     * Merge.
+     * 
+     * @param <E> the element type
+     * @param entity the entity
+     * @return the e
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable> 
+    E merge(final E entity, final Class<? extends E> type) throws DaoException;
+    
+    /**
+     * Merge.
+     * 
+     * @param <E> the element type
+     * @param listEntity the list entity
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void merge(final List<E> listEntity, final Class<? extends E> type) throws DaoException;
+    
+    
+    // =====================================================================
+    // REGISTER
+    // =====================================================================
+    /**
+     * Allow to register and save non existing entities or merge existing. 
+     * @param entities  all entities to register
+     * @param type entity class type
+     * @throws DaoException if excpetion is occur
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    SaveEntitiesResult<E> register(final List<E> entities, final Class<? extends E> type) throws DaoException;
+    
+    
+    // =====================================================================
+    // FIND
+    // =====================================================================
+    
+    /**
+     * Find all.
+     * 
+     * @param <E> the element type
+     * @param type the type
+     * @return the list
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable> List<E> 
+    findAll(Class<? extends E> type) throws DaoException;
+    
+    /**
+     * Find.
+     * 
+     * @param <E> the element type
+     * @param type the type
+     * @param first the first
+     * @param pageSize the page size
+     * @param field the field
+     * @param sortOrder the sort order
+     * @param filters the filters
+     * @return the list
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    List<E> find(Class<? extends E> type, final int first, final int pageSize, final String field,final String sortOrder,Map<String, String> filters) throws DaoException;
+    
+    // =====================================================================
+    // COUNT
+    // =====================================================================
+    /**
+     * Count.
+     * 
+     * @param type the type
+     * @return the int
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable> 
+    int count(final Class<? extends E> type) throws DaoException;
+    
+    /**
+     * Count.
+     * 
+     * @param filters the filters
+     * @param type the type
+     * @return the int
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    int count(final Map<String, String> filters, final Class<? extends E> type) throws DaoException;
+    
+    // =====================================================================
+    // DELETE
+    // =====================================================================
+    /**
+     * Delete.
+     * 
+     * @param <E> the element type
+     * @param <PK> the generic type
+     * @param entity the entity
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void delete(E entity, final Class<? extends E> type) throws DaoEntityNotFoundException, DaoException;
+    
+    /**
+     * Delete.
+     * 
+     * @param <E> the element type
+     * @param <PK> the generic type
+     * @param uid the uid
+     * @param type the type
+     * @throws DaoException the dao exception
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void delete(final PK uid,final Class<? extends E> type) throws DaoEntityNotFoundException,DaoException;
+    
+    /**
+     * Allow to delete entities
+     * 
+     * @param entity
+     * @param type
+     * @throws DaoEntityNotFoundException
+     * @throws DaoException
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void delete(final List<E> entity, final Class<? extends E> type) throws DaoEntityNotFoundException,DaoException;
+    
+    /**
+     * Allow to delete entities by uids
+     * 
+     * @param uids
+     * @param type
+     * @throws DaoEntityNotFoundException
+     * @throws DaoException
+     */
+    <E extends Identifiable<PK>, PK extends Serializable>
+    void deleteByIds(final List<PK> uids, final Class<? extends E> type) throws DaoEntityNotFoundException,DaoException;
+    
+    //@formatter:on
+}
+```
+
+
+
+
 ### Concurrency intefaces
 #### FutureData<T>
 
@@ -1652,6 +1924,468 @@ public final class StringTools {
     
     public static boolean containsChars(final String value, final String specialChar) {
             // ...
+    }
+}
+
+```
+
+
+### JsonBuilder
+
+Json Serializer like **Jackson** is powerful. However, it consume lot of resources and has not enoughs performance in massive Json generation.
+The **JsonBuilder** is a basic solution but extremely efficient to generate JSON. 
+It use a **StringBuilder** to generate the Json.
+It has different method to help the json generation.
+
+
+```java
+package io.inugami.api.models;
+public class JsonBuilder {
+    public static final char    SEPARATOR_CHAR = ',';
+    public static final String  VALUE_NULL     = "null";
+    public static final String  SPACE = " ";
+    private final StringBuilder buffer         = new StringBuilder();
+    
+    
+    public <E extends JsonBuilder>  E returnInstance() {
+        return (E)this;
+    }
+    
+    public <E extends JsonBuilder>  E writeFunction(final String name, final String... params) {
+        //...
+    }
+    
+    public <E extends JsonBuilder>  E addReturnKeyword() {
+        buffer.append("return ");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E openObject() {
+        buffer.append("{");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E closeObject() {
+        buffer.append("}");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E openList() {
+        buffer.append('[');
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E closeList() {
+        buffer.append(']');
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E openTuple() {
+        buffer.append("(");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E closeTuple() {
+        buffer.append(")");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E openComment() {
+        buffer.append("/*");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E closeComment() {
+        buffer.append("*/");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E addField(final String name) {
+        valueQuot(name);
+        buffer.append(':');
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final Object value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final boolean value) {
+        buffer.append(value ? "true" : "false");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final byte value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final short value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final int value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final long value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final float value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E write(final double value) {
+        buffer.append(value);
+        return returnInstance();
+    }
+
+    public  <E extends JsonBuilder>  E  writeSpace() {
+        return writeSpace(1);
+    }
+    public  <E extends JsonBuilder>  E  writeSpace(final int size) {
+        if(size>0){
+            for(int i=size-1; i>=0; i--){
+                write(SPACE);
+            }
+        }
+        return returnInstance();
+    }
+    private <E extends JsonBuilder>  E writeParam(final String key, final String value) {
+        buffer.append('"');
+        buffer.append(key);
+        buffer.append('"');
+        buffer.append(':');
+        buffer.append('"');
+        buffer.append(value);
+        buffer.append('"');
+        
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E valueQuot(final Object value) {
+        if (value == null) {
+            valueNull();
+        }
+        else {
+            buffer.append("\"");
+            buffer.append(value);
+            buffer.append("\"");
+        }
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E valueNull() {
+        buffer.append(VALUE_NULL);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E addLine() {
+        buffer.append("\n");
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E addSeparator() {
+        buffer.append(SEPARATOR_CHAR);
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E addEndLine() {
+        buffer.append(";\n");
+        return returnInstance();
+    }
+    
+
+    
+    public <E extends JsonBuilder>  E writeListString(final List<String> values) {
+        // ...
+    }
+    
+    public <E extends JsonBuilder>  E line() {
+        buffer.append('\n');
+        return returnInstance();
+    }
+    
+    public <E extends JsonBuilder>  E tab() {
+        buffer.append('\t');
+        return returnInstance();
+    }
+    
+    public JsonBuilder writeListJsonObject(final List<? extends JsonObject> values) {
+        //...
+    }
+    
+    public JsonObject toJsonObject() {
+        return new Json(toString());
+    }
+    
+    public StringBuilder append(final Object value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final String value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final StringBuffer value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final CharSequence value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final CharSequence value, final int start, final int end) {
+        return buffer.append(value, start, end);
+    }
+    
+    public StringBuilder append(final char... str) {
+        return buffer.append(str);
+    }
+    
+    public StringBuilder append(final char[] str, final int offset, final int len) {
+        return buffer.append(str, offset, len);
+    }
+    
+    public StringBuilder append(final boolean value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final char value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final int value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final long value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final float value) {
+        return buffer.append(value);
+    }
+    
+    public StringBuilder append(final double value) {
+        return buffer.append(value);
+    }
+    
+    @Override
+    public String toString() {
+        return buffer.toString();
+    }
+    
+  
+    public void clear() {
+        buffer.setLength(0);
+        buffer.trimToSize();
+    }
+}
+```
+
+
+Basicaly if we need to generate the fallowing Json : 
+
+```json
+{
+    "name":"Joe",
+    "tags":[
+        "JAVA", "API"
+    ]
+}
+
+```
+
+With JsonBuilder we should write : 
+```java
+final JsonBuilder json = new JsonBuilder();
+
+json.openObject();
+json.writeParam("name","Joe").addSeparator();
+json.addField("tags").writeListString(List.of("JAVA", "API"))
+json.closeObject();
+
+```
+
+
+
+
+### Tuple<K, V> 
+
+In many case we need to have a key-value object.
+The class **Tuple<K, V> ** is designed for this aspect.
+
+```java
+package io.inugami.api.models;
+public class Tuple<K, V> {
+    
+    private transient final K key;
+    private transient final V value;
+    
+    public Tuple(final K key, final V value) {
+        //...
+    }
+    
+    @Override
+    public int hashCode() {
+        // ...
+    }
+    
+    @Override
+    public boolean equals(final Object obj) {
+        // ...
+    }
+    
+    @Override
+    public String toString() {
+        // ...
+    }
+    
+    public K getKey() {
+        return key;
+    }
+    
+    public V getValue() {
+        return value;
+    }
+}
+
+```
+
+### Chrono
+
+The **Chrono** is a basic class to measure time duration. 
+
+
+```java
+package io.inugami.api.models.tools;
+public class Chrono implements Serializable {
+
+    
+    private long              startTime;
+    
+    private long              startTimeMs;
+    
+    private long              stopTime;
+    
+    private long              stopTimeMs;
+    
+    private boolean           running          = false;
+    
+
+    public Chrono() {
+        // ...
+    }
+    
+    protected Chrono(long startTime, long stopTime) {
+        // ...
+    }
+    
+    private Chrono(long startTime,
+                   long startTimeMs,
+                   long stopTime,
+                   long stopTimeMs,
+                   boolean running) {
+        // ...
+    }
+    
+    public static Chrono startChrono() {
+        return new Chrono().start();
+    }
+    
+    public Chrono start() {
+        startTime = System.nanoTime();
+        startTimeMs = System.currentTimeMillis();
+        running = true;
+        return this;
+    }
+    
+    public Chrono stop() {
+        stopTime = System.nanoTime();
+        stopTimeMs = System.currentTimeMillis();
+        running = false;
+        return this;
+    }
+    
+    public Chrono snapshot() {
+        if (running) {
+            stopTime = System.nanoTime();
+        }
+        return this;
+    }
+    
+    @Override
+    public int hashCode() {
+        // ...
+    }
+    
+    @Override
+    public boolean equals(final Object obj) {
+        // ...
+    }
+    
+    @Override
+    public String toString() {
+       // ...
+    }
+    
+    public Chrono cloneObj() {
+        return new Chrono(startTime, startTimeMs, stopTime, stopTimeMs, running);
+    }
+    
+
+    public long getDelais() {
+        return stopTime == -1 ? -1 : stopTime - startTime;
+    }
+    
+    public long getDelaisInMillis() {
+        return getDelais() / 1000000;
+    }
+    
+    public long getStartTime() {
+        return startTime;
+    }
+    
+    public long getStopTime() {
+        return stopTime;
+    }
+    
+    public boolean isRunning() {
+        return running;
+    }
+    
+    public void setRunning(final boolean running) {
+        this.running = running;
+    }
+    
+    public long getStartTimeMs() {
+        return startTimeMs;
+    }
+    
+    public long getStopTimeMs() {
+        return stopTimeMs;
+    }
+    
+}
+```
+
+
+### BlockingQueue<T>
+
+The **BlockingQueue<T>** extends from **java.util.concurrent.LinkedBlockingQueue<E>**.
+The **BlockingQueue<T>** has an additional method to retrieve all data (`pollAll()`)
+
+```java
+public class BlockingQueue<T> extends LinkedBlockingQueue<T> {
+    public List<T> pollAll() {
+        // ...
     }
 }
 
