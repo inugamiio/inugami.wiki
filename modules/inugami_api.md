@@ -25,7 +25,7 @@ This module have less dependencies as possible. We can found as dependencies :
 
 #### Builder
 
-This functional interface allows for the design of basic Mappers.
+This functional interface allows for the design of basic builder.
 
 ```java
 package io.inugami.api.models;
@@ -358,7 +358,7 @@ public interface NamedComponent {
 ### Concurrency intefaces
 #### FutureData<T>
 
-Inugami heavily use multi-threading principle. All taks will return a **FutureData<T>**.
+Inugami heavily use multi-threading principle. All tasks will return a **FutureData<T>**.
 
 ```java
 package io.inugami.api.providers.concurrent;
@@ -525,7 +525,7 @@ public interface Processor extends NamedComponent {
 #### PropertiesProducerSpi
 
 In Inugami, the root configuration is defined in XML files. One XML file per plugin with another XML to define all events. It's possible to define properties in the plugin XML file. However, if your plugin 
-required to generate programmactly some properties, use the **PropertiesProducerSpi**. It's a SPI 
+required to generate programmatically some properties, use the **PropertiesProducerSpi**. It's a SPI 
 interface, so it's required to create the file **/META-INF/services/io.inugami.api.spi.PropertiesProducerSpi** with all implementations. 
 
 ```java
@@ -814,7 +814,7 @@ public interface MonitoringSensor extends NamedSpi {
 
 ### io.inugami.api.loggers.Loggers.class
 The *Loggers.class* is made to classify loggers.
-In all projects, it's very important to be able to identify the responsability of each loggers.
+In all projects, it's very important to be able to identify the responsibility of each loggers.
 
 Inugami uses *SLF4* loggers, and define some generic categories.
 
@@ -824,23 +824,23 @@ You can found as category :
 - `Loggers.ALERTS_EVENT` : Specific logs for inugami alerts mechanism. It will trace alert event definition
 - `Loggers.ALERTS_SENDER` : Specific logs for inugami alerts mechanism. It will trace alert senders logs
 - `Loggers.APPLICATION` : Allow to trace main application logs
-- `Loggers.CACHE` : Allow to trace relative cach logs
+- `Loggers.CACHE` : Allow to trace relative cache logs
 - `Loggers.CHRONOLOG` : Chronolog is made for monitor application performance
 - `Loggers.CONFIG` : All configuration issue can be trace with the CONFIG log.
-- `Loggers.DEBUG` : Generic logs for developpers
+- `Loggers.DEBUG` : Generic logs for developers
 - `Loggers.EVENTS` : Inugami specific logs to trace events processing
 - `Loggers.EVENTSLOG` : Inugami specific logs to trace events processing
 - `Loggers.HANDLER` : Inugami specific logs to trace events handler processing
 - `Loggers.HEALTH` : Allow to trace application health status changes 
 - `Loggers.INIT` : This log is use for bootstrap process
 - `Loggers.IO` : IO log is made for trace all basic input/output logs (like when your application read file or write file)
-- `Loggers.IOLOG` : One of most important logs, the IOLOG will trace all incomming and outgoing requests on your application
+- `Loggers.IOLOG` : One of most important logs, the IOLOG will trace all incoming and outgoing requests on your application
 - `Loggers.JAVA_SCRIPT` : Inugami is able to use javascript engine on alert process. In this case, when the javascript `console` is use, all logs will be trace in `Loggers.JAVA_SCRIPT`
 - `Loggers.KPI` : Use for trace business metrics
 - `Loggers.METRICS` : Generic metrics logger
 - `Loggers.PARTNERLOG` : One of most important logs. It look like IOLOG but for all external calls from your application
 - `Loggers.PLUGINS` : Inugami is made for be contributed with plugin. This logs is able to trace information about plugins
-- `Loggers.PROCESSOR` : Inugami processors are made to compute incomming data. This logs allow to trace generic information about concerned processor
+- `Loggers.PROCESSOR` : Inugami processors are made to compute incoming data. This logs allow to trace generic information about concerned processor
 - `Loggers.PROVIDER` : Inugami provider allow to retrieve data from datasource (graphite, elastic search, ...). Corresponding logs should be trace in this log
 - `Loggers.REST` : Deprecated category, it's similar than IOLOG
 - `Loggers.SCRIPTS` : This category is made to trace scripts executions information. 
@@ -913,7 +913,7 @@ In java application we can use specific exception types to identify all errors. 
 case, there is no fallback process. The best way is to allow the exception to propagate and 
 have an error handler to intercept it.
 
-To do that in Inugami we have the ErrorCode approach. It's a basic Java interface allow to defining a semantic error code. This error code should provide differents information, such as :
+To do that in Inugami we have the ErrorCode approach. It's a basic Java interface allow to defining a semantic error code. This error code should provide different information, such as :
 - the message
 - the http status
 - error category
@@ -1040,7 +1040,7 @@ public enum CustomerError implements ErrorCode {
 ```
 
 With enumerations, you can easily define multiple exception types.
-This appoach is designed to works with the Asserts service.
+This approach is designed to works with the Asserts service.
 
 
 ```java
@@ -1244,7 +1244,7 @@ server response. We can't intercept incoming and outgoing requests to manage thi
 use case. 
 
 To do that we need a warning context who is able to store the warning code during the
-execution. Juste before sending the response, the warning context push all warning code in the server response. 
+execution. Just before sending the response, the warning context push all warning code in the server response. 
 
 The class *WarningContext* is store in a *ThreadLocal*. All requests on server are represented by a new thread. A local thread is a value attached to current thread.
 
@@ -1289,7 +1289,7 @@ public class MyEndpoint{
 
 ## SPI 
 
-SPI (service provider interface) is the principal technologie used in Inugami.
+SPI (service provider interface) is the principal technology used in Inugami.
 This approach exists since Java 6. SPI allows build a minimal dependencies injections.
 All SPI implementations required an Java interface. 
 
@@ -1401,7 +1401,7 @@ public class SpiLoader {
 
 ### SPI by priority
 
-If you need to sorts your SPI implementations, you can annoted your implementation with `SpiPriority` or `javax.annotation.Priority` annotation :
+If you need to sorts your SPI implementations, you can annotated your implementation with `SpiPriority` or `javax.annotation.Priority` annotation :
 
 
 ```java
