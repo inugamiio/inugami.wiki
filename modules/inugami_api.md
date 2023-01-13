@@ -25,6 +25,8 @@ This module have less dependencies as possible. We can found as dependencies :
 
 #### Builder
 
+This functional interface allows for the design of basic Mappers.
+
 ```java
 package io.inugami.api.models;
 @FunctionalInterface
@@ -35,8 +37,10 @@ public interface Builder<T> {
 
 #### ConsumerWithException
 
+When a consumer uses data, exception can occur. To manage this use case, the **ConsumerWithException<T>**
+has been designed.
 
-```
+```java
 package io.inugami.api.functionnals;
 @FunctionalInterface
 public interface ConsumerWithException<T> {
@@ -47,6 +51,8 @@ public interface ConsumerWithException<T> {
 
 #### ErrorCodeResolver
 
+**ErrorCodeResolver** is used to resolve an error code from exception. This interface is designed to 
+be used as strategy pattern,
 
 ```java
 package io.inugami.api.exceptions;
@@ -57,6 +63,8 @@ public interface ErrorCodeResolver {
 ```
 
 #### FilterFunction
+
+The **FilterFunction** is design to have a semantic term to designate a filter.
 
 ```java
 package io.inugami.api.functionnals;
@@ -69,6 +77,8 @@ public interface FilterFunction<T> {
 
 #### FunctionWithException
 
+When a generic function is used, it can throw an exception. To materialize this principle, the **FunctionWithException** is designed. You can specify the input, output and exception types.
+
 ```java
 package io.inugami.api.functionnals;
 @FunctionalInterface
@@ -80,6 +90,12 @@ public interface FunctionWithException<I, O, E extends Throwable> {
 
 #### JsonUnmarshalling
 
+The unmarshalling process is a very commons process in software application.
+But in many case, your implementation only need to invoke this process. The 
+concrete implementation doesn't matter. The **JsonUnmarshalling** interface is 
+designed to provide an unmarshalling solution without the requirement to specify 
+how the application should do it.
+
 ```java
 package io.inugami.api.mapping;
 @FunctionalInterface
@@ -90,6 +106,7 @@ public interface JsonUnmarshalling {
 
 #### Mapper
 
+Most commonly used to materialize the mapper pattern. 
 
 ```java
 package io.inugami.api.mapping;
@@ -102,6 +119,8 @@ public interface Mapper<OUT, IN> {
 
 #### PostProcessing
 
+The **PostProcessing<T>** interface is designed to materialize a visitor pattern.
+In Inugami, it is used to manipulate data after it has been recovered.
 
 ```java
 package io.inugami.api.mapping;
@@ -111,8 +130,11 @@ public interface PostProcessing<T> {
 }
 ```
 
+
+
 #### TaskFinishListener
 
+Inugami heavily use multi-threading principle. To handle when a task is completed, you can create listeners. To designed this listener we have the **TaskFinishListener** interface. This interface can be used in common use cases.
 
 ```java
 package io.inugami.api.listeners;
@@ -128,7 +150,7 @@ public interface TaskFinishListener {
 
 
 #### TaskStartListener
-
+Inugami heavily use multi-threading principle. To handle when a task starting, you can create listeners. To designed this listener we have the **TaskStartListener** interface. This interface can be used in common use cases.
 
 ```java
 package io.inugami.api.listeners;
@@ -140,6 +162,9 @@ public interface TaskStartListener {
 
 #### TriConsumer
 
+In Java we have the Consumer and BiConsumer interfaces. But in specific use case, we need  to have three parameters. The **TriConsumer** is designed for that. However, if you have more than three parameters, the best approach is to define a
+ DTO object as parameter.
+
 ```java
 package io.inugami.api.functionnals;
 @FunctionalInterface
@@ -149,6 +174,9 @@ public interface TriConsumer<F, S, T> {
 ```
 
 #### ValidatorFunction
+
+Basically, the **ValidatorFunction** is designed to create a validation strategy.
+Your implementation should have a list of **ValidatorFunction** and execute all of them. If one of them throw an exception, you know that your input is not valid.
 
 ```java
 package io.inugami.api.functionnals;
@@ -160,6 +188,8 @@ public interface ValidatorFunction<T, E extends Exception> {
 
 #### VoidFunction
 
+The Java **Function** interface should return a value. However if you need only to invoke a handler without a result you need a functional interface such as **VoidFunction**.
+
 ```java
 package io.inugami.api.functionnals;
 @FunctionalInterface
@@ -170,6 +200,8 @@ public interface VoidFunction {
 
 #### VoidFunctionWithException
 
+The Java **Function** interface should return a value. However if you need only to invoke a handler without a result you need a functional interface such as **VoidFunctionWithException**. The **VoidFunctionWithException** inteface is designed 
+to manage the potential exception that a function can throw.
 
 ```java
 package io.inugami.api.functionnals;
@@ -181,6 +213,7 @@ public interface VoidFunctionWithException {
 
 #### StringDataCleaner
 
+Commonly used in Inugami to obfuscate data. 
 
 ```java
 package io.inugami.api.tools;
@@ -205,6 +238,7 @@ public interface StringDataCleaner {
 
 #### ApplyIfNotNull
 
+Most facet than interface, The **ApplyIfNotNull** interface allow to prevent NullPopinterException.
 
 ```java
 package io.inugami.api.functionnals;
@@ -212,7 +246,7 @@ import java.util.function.Consumer;
 
 public interface ApplyIfNotNull {
     default <T> void applyIfNotNull(T data, Consumer<T> consumer) {
-        if (data !# null) {
+        if (data != null) {
             consumer.accept(data);
         }
     }
@@ -228,6 +262,7 @@ public interface ApplyIfNotNull {
 
 #### ApplyIfNotNullAndSameType
 
+Same as **ApplyIfNotNull** but it will check also the data type.
 
 ```java
 package io.inugami.api.functionnals;
@@ -246,6 +281,7 @@ public interface ApplyIfNotNullAndSameType {
 
 #### ApplyIfNull
 
+Same as **ApplyIfNotNull** but it will invoke the supplier only if the data is null.
 
 ```java
 package io.inugami.api.functionnals;
@@ -259,6 +295,7 @@ public interface ApplyIfNull {
 
 #### FunctionMustThrow
 
+Commonly used in unit test, the **FunctionMustThrow** interface design a function who will throw an exception. This approach is very helpful to verify error code returned.
 
 ```java
 package io.inugami.api.functionnals;
@@ -271,17 +308,8 @@ public interface FunctionMustThrow {
 ```
 
 ### Generic interface
-
-
-```java
-package io.inugami.api.exceptions;
-
-public interface ExceptionWithErrorCode {
-    ErrorCode getErrorCode();
-}
-```
-
-#### ExceptionWithErrorCode
+The **ExceptionWithErrorCode** is designed to be a type maker. With this interface we are able to
+identify an exception with an error code.
 
 ```java
 package io.inugami.api.exceptions;
@@ -293,6 +321,9 @@ public interface ExceptionWithErrorCode {
 
 #### JsonObject
 
+In Inugami all information should be able to be converted to the JSON format. 
+The **JsonObject** interface can track all serializable objects and offers
+a generic solution for marshalling the current object.
 
 ```java
 package io.inugami.api.models.data.basic;
@@ -312,6 +343,8 @@ public interface JsonObject extends JsonObjectToJson, ClonableObject<JsonObject>
 
 #### NamedComponent
 
+Used for SPI implementations or Inugami plugin, the **NamedComponent** allows to retrieve the
+component name.
 
 ```java
 package io.inugami.api.tools;
@@ -324,6 +357,8 @@ public interface NamedComponent {
 
 ### Concurrency intefaces
 #### FutureData<T>
+
+Inugami heavily use multi-threading principle. All taks will return a **FutureData<T>**.
 
 ```java
 package io.inugami.api.providers.concurrent;
@@ -342,6 +377,10 @@ public interface FutureData<T> {
 
 #### LifecycleBootstrap
 
+Some components required to have an initialization and shutdown process. 
+To desgin this approach in Inugami we have the **LifecycleBootstrap**.
+Commonly used on Inugai main thread manager and SSE context.
+
 ```java
 package io.inugami.api.providers.concurrent;
 public interface LifecycleBootstrap {
@@ -352,6 +391,9 @@ public interface LifecycleBootstrap {
 
 
 #### OnDoneFunction<T>
+
+Inugami use events to retrieve information. To be able to aggregate information Inugami required to known 
+when a provider have complete its process. The **OnDoneFunction<T>** is designed to intercept this event.
 
 ```java
 package io.inugami.api.providers.concurrent;
@@ -365,6 +407,10 @@ public interface OnDoneFunction<T> {
 
 #### OnErrorFunction<T>
 
+Inugami use events to retrieve information. To be able to aggregate information Inugami required to known 
+when a provider have complete its process. 
+The **OnErrorFunction<T>** is designed to intercept the case where a provider throws an error.
+
 ```java
 package io.inugami.api.providers.concurrent;
 public interface OnErrorFunction<T> {
@@ -375,6 +421,8 @@ public interface OnErrorFunction<T> {
 }
 ```
 #### OnStart
+
+The **OnStart** is very generic functional interface to invoke listeners when some tasks starting.
 
 ```java
 package io.inugami.api.providers.concurrent;
@@ -387,6 +435,12 @@ public interface OnStart {
 ### Inugami event processing
 #### Aggregator
 
+In Inugami, a lot of events are managed. Each event retrieves information from a provider.
+Inugami has two event types:
+
+* simple event : which only one query for a provider
+* composite :  which multi queries on multi providers. However, to ensure coherent data, an **Aggregator** is required to aggreate results form each provider.
+
 ```java
 package io.inugami.api.providers;
 public interface Aggregator {
@@ -395,6 +449,13 @@ public interface Aggregator {
 ```
 
 #### ClassBehaviorParametersSPI
+
+Inugami use a lot of SPI implementation, Some components required to be configured. 
+SPI implementation required to have on implementation a constructor without parameters.
+In Java is not possible to create an final SPI implementation with some initialized fields.
+To do it, the **ClassBehaviorParametersSPI** allows to build a newer SPI instance with given
+configuration.
+
 
 ```java
 package io.inugami.api.processors;
@@ -406,6 +467,13 @@ public interface ClassBehaviorParametersSPI {
 ```
 
 #### ConfigHandler
+
+In Inugami, the **ConfigHandler** is the root principle for configuration management.
+All configuration in Inugami are sent to components with this object.
+The configuration in Inugami are not static, values or functions can be injected or invoked 
+using specific tags. To inject properties, use mustache template (`{{someValue}}`).
+For functions, it's the same approach than **EL**  expression (`#{myFunction(param1, param2)}`)
+
 
 ```java
 package io.inugami.api.processors;
@@ -433,6 +501,9 @@ public interface ConfigHandler<K, V> extends Map<K, V> {
 
 #### NoForcingEventProvider
 
+In Inugami, it's possible to force providers invocation. However, some providers mustn't be forced.
+In this case we have the **NoForcingEventProvider** to prevent this action.
+
 ```java
 package io.inugami.api.providers;
 
@@ -442,6 +513,8 @@ public interface NoForcingEventProvider {
 
 #### Processor
 
+In Inugami, when a provider retrieve the data, it can invoke a Processor to manipulate and transform the data. For example, if we have a SQL provider how retrieve information from a table, the data should not be formatted directly as time serie data. In this case the Processor will transform your entity to another format.
+
 ```java
 package io.inugami.api.processors;
 public interface Processor extends NamedComponent {
@@ -450,6 +523,10 @@ public interface Processor extends NamedComponent {
 ```
 
 #### PropertiesProducerSpi
+
+In Inugami, the root configuration is defined in XML files. One XML file per plugin with another XML to define all events. It's possible to define properties in the plugin XML file. However, if your plugin 
+required to generate programmactly some properties, use the **PropertiesProducerSpi**. It's a SPI 
+interface, so it's required to create the file **/META-INF/services/io.inugami.api.spi.PropertiesProducerSpi** with all implementations. 
 
 ```java
 package io.inugami.api.spi;
@@ -469,8 +546,7 @@ public interface PropertiesProducerSpi {
 package io.inugami.api.providers;
 
 public interface Provider extends NamedComponent {
-    String CONFIG_TIMEOUT # "timeout";
-    
+   
     <T extends SimpleEvent> FutureData<ProviderFutureResult> callEvent(T event, Gav pluginGav);
     
     ProviderFutureResult aggregate(List<ProviderFutureResult> data) throws ProviderException;
