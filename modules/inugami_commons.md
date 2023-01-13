@@ -12,6 +12,40 @@
 
 ### HttpBasicConnector
 
+The **HttpBasicConnector** use apache commons-http to invoke external webservices. 
+It designed for huge invocations.
+
+This connector have for timeout default values :
+
+| field           | value  | description|
+|-----------------|--------|------------|
+| timeout         | 20000  | default HTTP connection timeout (on receiving data)|
+| timeToLive      |   500  | between each calls, he connector maintains the connection for a certain period of time. |
+| maxConnections  |    50  | the number of concurrent connections | 
+| maxPerRoute     |     2  | the number of concurrent connections on same URL| 
+| socketTimeout   | 60000  | the global connection timeout| 
+
+You can configure each values with dedicated constructor : 
+```java
+    public HttpBasicConnector() {
+        this(20000, 500, 50, 2, 60000);
+    }
+
+    public HttpBasicConnector(final int maxConnections) {
+        this(20000, 500, maxConnections, 2, 60000);
+    }
+
+    public HttpBasicConnector(final int timeToLive, final int maxConnections) {
+        this(20000, timeToLive, maxConnections, 2, 60000);
+    }
+
+    public HttpBasicConnector(final int timeout, final int timeToLive, final int maxConnections, final int maxPerRoute,
+                              final int socketTimeout) {
+        // ....
+    }
+```
+
+
 #### GET 
 
 The **GET** verb is the most used verb in HTTP calls. 
