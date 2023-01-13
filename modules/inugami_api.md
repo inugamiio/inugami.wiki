@@ -542,6 +542,12 @@ public interface PropertiesProducerSpi {
 
 #### Provider
 
+Inugami is a solution that gathers information from various sources, combines it and sends it to the front-end. 
+To accomplish this, Inugami uses data providers, which are represented by the **Provider** interface. 
+These providers have two main functions :
+* first one is **callEvent**, which which retrieves data and takes in an event (simple or composite) and plugin information
+* the second is the **aggregate**, which is used to process the data once it has been retrieved and is only activated when "callEvent" is run with a composite event.
+
 ```java
 package io.inugami.api.providers;
 
@@ -565,6 +571,8 @@ public interface Provider extends NamedComponent {
 
 #### ProviderCallbackOnError
 
+The **ProviderCallbackOnError** allows to intercept provider error.
+
 ```java
 package io.inugami.api.providers;
 @FunctionalInterface
@@ -574,6 +582,8 @@ public interface ProviderCallbackOnError {
 ```
 
 #### ProviderCallbackOnSuccess
+
+The **ProviderCallbackOnError** allows to intercept provider successfully processing.
 
 ```java
 package io.inugami.api.providers;
@@ -586,6 +596,8 @@ public interface ProviderCallbackOnSuccess {
 
 #### ProviderForce
 
+The **ProviderForce** is an interface marker to identify all providers how allow to force retrieve information.
+
 ```java
 package io.inugami.api.providers;
 public interface ProviderForce {
@@ -595,8 +607,10 @@ public interface ProviderForce {
 
 #### ProviderRunner
 
+The **ProviderRunner** allow to abstract the concrete implementation of provider runner.
+The main implementation is **io.inugami.core.providers.MultiThreadedProviderRunner**
 
-```
+```java
 package io.inugami.api.providers;
 
 public interface ProviderRunner {
@@ -605,6 +619,9 @@ public interface ProviderRunner {
 ```
 
 #### ProviderTask
+
+In Inugami, providers should be run in parallel threads. To run provider tasks in thread pool we need a **Callable** type.
+The **ProviderTask** represent a **Callable** that will return a **ProviderFutureResult** object.
 
 ```java
 package io.inugami.api.providers.task;
@@ -622,6 +639,8 @@ public interface ProviderTask extends Callable<ProviderFutureResult> {
 ```
 
 #### ProviderWithHttpConnector
+
+The **ProviderWithHttpConnector** is design to configure HTTP connector on **Provider**.
 
 ```java
 package io.inugami.api.providers;
@@ -678,6 +697,8 @@ public interface ProviderWithHttpConnector {
 
 #### ProviderWriter
 
+The **ProviderWriter** is designed to create writer providers. These will be able to write a **JsonObject** to datasource.
+
 ```java
 package io.inugami.api.providers;
 public interface ProviderWriter {
@@ -687,7 +708,10 @@ public interface ProviderWriter {
 
 #### SpiConfigurable
 
-```
+The **SpiConfigurable** is used mainly for metrics management.
+However, it can be used to mark SPI implementation how required access to the configuration.
+
+```java
 package io.inugami.api.spi;
 public interface SpiConfigurable {
     
@@ -701,6 +725,9 @@ public interface SpiConfigurable {
 
 #### BootstrapMonitoringSpi
 
+The monitoring context require to be initialized and has a shutdown process.
+The **BootstrapMonitoringSpi** allow to materialize this lifecycle.
+
 ```java
 package io.inugami.api.monitoring;
 public interface BootstrapMonitoringSpi {
@@ -710,6 +737,8 @@ public interface BootstrapMonitoringSpi {
 ```
 
 #### GenericMonitoringModel
+
+This **GenericMonitoringModel** is designed to define the generic monitoring model.
 
 ```java
 package io.inugami.api.monitoring.models;
@@ -739,6 +768,9 @@ public interface GenericMonitoringModel extends JsonObject{
 
 #### MonitoringFilterInterceptor
 
+In Java application we can uses request filters. But on JavaEE or Spring (or other) it's not the same approach.
+The **MonitoringFilterInterceptor** is designed to unify the filter principle.
+
 ```java
 package io.inugami.api.monitoring.interceptors;
 
@@ -760,6 +792,8 @@ public interface MonitoringFilterInterceptor extends NamedSpi, MonitoringInitial
 
 #### MonitoringInitializer
 
+To be able to initialize the monitoring context, Inugami required a specific interface to invoke this phase.
+
 ```java
 package io.inugami.api.monitoring;
 public interface MonitoringInitializer {
@@ -770,6 +804,8 @@ public interface MonitoringInitializer {
 
 #### MonitoringLoaderSpi
 
+The monitoring context has a specific configuration file. To be able to load it, Inugami required a specific interface.
+
 ```java
 package io.inugami.api.monitoring;
 public interface MonitoringLoaderSpi {
@@ -777,6 +813,8 @@ public interface MonitoringLoaderSpi {
 }
 ```
 #### MonitoringSender
+
+The **MonitoringSender** interface allows to create monitoring sender provider.
 
 ```java
 package io.inugami.api.monitoring.senders;
@@ -792,6 +830,7 @@ public interface MonitoringSender extends NamedSpi {
 
 #### MonitoringSensor
 
+The **MonitoringSensor** interface allows to create monitoring sensor provider.
 
 ```java
 package io.inugami.api.monitoring.sensors;
@@ -1442,3 +1481,178 @@ public class SomeService{
 ```
 
 ## Tools
+
+### AnnotationTools
+The **AnnotationTools** is a collection of tools to search annotation and invoke methods
+
+```java
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AnnotationTools {
+
+    public static Annotation searchAnnotation(Annotation[] annotations, String... names) {
+        // ...
+    }
+    
+    public static Method searchMethod(Annotation annotation, String method) {
+        // ...
+    }
+    
+    public static <T> T invoke(Method method, Object object, Object... params) {
+        // ...
+    }
+    
+    public static String resolveNamed(Object object) {
+        // ...
+    }
+    
+}
+```
+
+
+### ConsoleColors
+The **ConsoleColors** is a collection of tools to draw information in console and manage text color.
+
+```java
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ConsoleColors {
+
+public static final String RESET     = "\033[0m";
+    public static final String CLEAR_ALL = "\033c";
+
+    // Regular Colors
+    public static final String BLACK  = "\033[0;30m";
+    public static final String RED    = "\033[0;31m";
+    public static final String GREEN  = "\033[0;32m";
+    public static final String YELLOW = "\033[0;33m";
+    public static final String BLUE   = "\033[0;34m";
+    public static final String PURPLE = "\033[0;35m";
+    public static final String CYAN   = "\033[0;36m";
+    public static final String WHITE  = "\033[0;37m";
+
+    // Bold
+    public static final String BLACK_BOLD  = "\033[1;30m";
+    public static final String RED_BOLD    = "\033[1;31m";
+    public static final String GREEN_BOLD  = "\033[1;32m";
+    public static final String YELLOW_BOLD = "\033[1;33m";
+    public static final String BLUE_BOLD   = "\033[1;34m";
+    public static final String PURPLE_BOLD = "\033[1;35m";
+    public static final String CYAN_BOLD   = "\033[1;36m";
+    public static final String WHITE_BOLD  = "\033[1;37m";
+
+    // Underline
+    public static final String BLACK_UNDERLINED  = "\033[4;30m";
+    public static final String RED_UNDERLINED    = "\033[4;31m";
+    public static final String GREEN_UNDERLINED  = "\033[4;32m";
+    public static final String YELLOW_UNDERLINED = "\033[4;33m";
+    public static final String BLUE_UNDERLINED   = "\033[4;34m";
+    public static final String PURPLE_UNDERLINED = "\033[4;35m";
+    public static final String CYAN_UNDERLINED   = "\033[4;36m";
+    public static final String WHITE_UNDERLINED  = "\033[4;37m";
+
+    // Background
+    public static final String BLACK_BACKGROUND  = "\033[40m";
+    public static final String RED_BACKGROUND    = "\033[41m";
+    public static final String GREEN_BACKGROUND  = "\033[42m";
+    public static final String YELLOW_BACKGROUND = "\033[43m";
+    public static final String BLUE_BACKGROUND   = "\033[44m";
+    public static final String PURPLE_BACKGROUND = "\033[45m";
+    public static final String CYAN_BACKGROUND   = "\033[46m";
+    public static final String WHITE_BACKGROUND  = "\033[47m";
+
+    // High Intensity
+    public static final String BLACK_BRIGHT  = "\033[0;90m";
+    public static final String RED_BRIGHT    = "\033[0;91m";
+    public static final String GREEN_BRIGHT  = "\033[0;92m";
+    public static final String YELLOW_BRIGHT = "\033[0;93m";
+    public static final String BLUE_BRIGHT   = "\033[0;94m";
+    public static final String PURPLE_BRIGHT = "\033[0;95m";
+    public static final String CYAN_BRIGHT   = "\033[0;96m";
+    public static final String WHITE_BRIGHT  = "\033[0;97m";
+
+    // Bold High Intensity
+    public static final String BLACK_BOLD_BRIGHT  = "\033[1;90m";
+    public static final String RED_BOLD_BRIGHT    = "\033[1;91m";
+    public static final String GREEN_BOLD_BRIGHT  = "\033[1;92m";
+    public static final String YELLOW_BOLD_BRIGHT = "\033[1;93m";
+    public static final String BLUE_BOLD_BRIGHT   = "\033[1;94m";
+    public static final String PURPLE_BOLD_BRIGHT = "\033[1;95m";
+    public static final String CYAN_BOLD_BRIGHT   = "\033[1;96m";
+    public static final String WHITE_BOLD_BRIGHT  = "\033[1;97m";
+
+    // High Intensity backgrounds
+    public static final String BLACK_BACKGROUND_BRIGHT  = "\033[0;100m";
+    public static final String RED_BACKGROUND_BRIGHT    = "\033[0;101m";
+    public static final String GREEN_BACKGROUND_BRIGHT  = "\033[0;102m";
+    public static final String YELLOW_BACKGROUND_BRIGHT = "\033[0;103m";
+    public static final String BLUE_BACKGROUND_BRIGHT   = "\033[0;104m";
+    public static final String PURPLE_BACKGROUND_BRIGHT = "\033[0;105m";
+    public static final String CYAN_BACKGROUND_BRIGHT   = "\033[0;106m";
+    public static final String WHITE_BACKGROUND_BRIGHT  = "\033[0;107m";
+
+    public enum State {
+        ERROR,
+        WARN,
+        SUCCESS,
+        UNDEFINE
+    }
+
+
+    public static String renderState(final State state) {
+        // ...
+    }
+
+    public static String renderState(final State state, final String message) {
+        // ...
+    }
+
+
+    public static String createLine(final String deco, final int size) {
+        // ...
+    }
+}
+```
+
+
+### Hex
+
+The **Hex** is a collection of methods to encode values as Hexadecimal value.
+
+
+```java
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class Hex {
+   
+    public static String encodeHexString(final byte[] data) {
+        // ...
+    }
+    public static char[] encodeHex(final byte[] data) {
+        // ...
+    }
+    public static char[] encodeHex(final byte[] data, final boolean toLowerCase) {
+        // ...
+    }
+}
+```
+
+### StringTools
+
+The **StringTools** is a collection of methods to clean String values.
+
+```java
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class StringTools {
+
+    public static String replaceAll(final Pattern regex, final String data, final String replacement) {
+        // ...
+    }
+    
+    public static String convertToAscii(final String value) {
+        // ...
+    }
+    
+    public static boolean containsChars(final String value, final String specialChar) {
+            // ...
+    }
+}
+
+```
